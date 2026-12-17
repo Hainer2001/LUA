@@ -13,9 +13,9 @@ config.protocol = arg[1] == "sport" and 1 or 0
 config.menuAction = 3
 for _ = 1, 3 do assert(core.addPage(config)) end
 for p, page in ipairs(config.pages) do
-    for _ = 1, 4 do assert(core.addSwitch(config, page)) end
+    for _ = 1, 8 do assert(core.addSwitch(config, page)) end
     for s, control in ipairs(page[2]) do
-        control[2], control[5] = (p - 1) * 12 + s - 1, 1
+        control[2], control[5] = (p - 1) * 16 + s - 1, 1
     end
 end
 model = {getInfo = function() return {name = "Memory"} end}
@@ -117,5 +117,5 @@ collectgarbage("collect")
 assert(collectgarbage("count") - baseline < hiddenAgain + 2, "Unbounded background retention")
 assert(fileCount == 0)
 io = hostIO
-print(string.format("%s, 48 switches/addresses, KiB: tool %.1f, editor+selector %.1f, closed %.1f, repeated %.1f; telemetry hidden %.1f, visible %.1f, hidden again %.1f",
+print(string.format("%s, 64 switches/addresses, KiB: tool %.1f, editor+selector %.1f, closed %.1f, repeated %.1f; telemetry hidden %.1f, visible %.1f, hidden again %.1f",
                     _VERSION, running, editing, closed, repeated, hidden, visible, hiddenAgain))

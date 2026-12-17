@@ -53,7 +53,7 @@ Telemetrie-Skript `mulsw2.lua` mit dem Ordner `MULSW2` fuer monochrome Sender
 
 Telemetrie-Skript `SCRIPTS/TELEMETRY/mswNG.lua` und alternativ das eigenstaendige
 Tool `SCRIPTS/TOOLS/mswNG.lua`, mit gemeinsamen Modulen in `SCRIPTS/LIB/mswNG`.
-Bis zu vier Seiten mit jeweils zwoelf Schaltern, konfigurierbaren Namen,
+Bis zu vier Seiten mit jeweils sechzehn Schaltern, konfigurierbaren Namen,
 Adressen, Ausgaengen und physischen/logischen EdgeTX-Schalterzuordnungen.
 Die Telemetrievariante wertet Schalter aus und sendet CRSF SET4/SET4M oder S.Port WM auch im
 Hintergrund; das Tool sendet nur, solange es geoeffnet ist.

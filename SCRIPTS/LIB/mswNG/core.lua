@@ -1,7 +1,7 @@
 -- SPDX-License-Identifier: GPL-3.0-or-later
 -- Copyright (C) 2026 Wilhelm Meier
 
-local M = {maxPages = 4, maxSwitches = 12, nameLength = 12, titleLength = 20, defaultTitle = "Funktionen"}
+local M = {maxPages = 4, maxSwitches = 16, nameLength = 12, titleLength = 20, defaultTitle = "Funktionen"}
 M.menuActions = {"Aus", "Bedienung", "Naechste Seite", "Setup"}
 M.controlTypes = {"Schalter", "Taster"}
 M.protocols = {"CRSF", "S.Port WM"}
@@ -104,7 +104,7 @@ function M.validate(config)
 end
 
 function M.addSwitch(config, page)
-    if #page[2] >= M.maxSwitches then return nil, "Max. 12 Schalter" end
+    if #page[2] >= M.maxSwitches then return nil, "Max. 16 Schalter" end
     local address, output = M.free(config, page[1])
     if not address then return nil, "Kein freier Ausgang" end
     page[2][#page[2] + 1] = {"Ausgang " .. output, address == page[1] and -1 or address, output, 0, 0, 0}
