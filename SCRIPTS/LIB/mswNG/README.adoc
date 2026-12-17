@@ -37,7 +37,8 @@ image::images/mswng01.png[Funktionsseite mit ein- und ausgeschalteten Ausgaengen
   `^` kennzeichnet einen von EdgeTX gesteuerten Ausgang, auch bei Tastern:
   ENTER veraendert dessen Zustand nicht.
 * PAGE / PAGE lang: naechste / vorherige Seite.
-  Alternativ den Eintrag `Seite >` am Ende des Schalterrasters verwenden.
+  Alternativ den Eintrag `Seite>` am Ende des Schalterrasters verwenden;
+  auf schmalen Displays wird er zu `Seite` gekuerzt.
 * `Setup` am Ende des Rasters: Einstellungen oeffnen.
 * Menutaste (`EVT_VIRTUAL_MENU`): global konfigurierbare Aktion,
   standardmaessig ohne Funktion. Die physische Taste haengt vom Sender ab,
@@ -47,9 +48,11 @@ image::images/mswng01.png[Funktionsseite mit ein- und ausgeschalteten Ausgaengen
   In der Telemetrievariante bleiben Laufzeitkonfiguration und manuelle Zustaende
   beim Verlassen der Anzeige erhalten; vor einem Modellwechsel bzw. Neustart speichern.
 
-Das Raster berechnet Spalten, Zeilen und Zellenabmessungen aus `LCD_W` und `LCD_H`.
-Auf kleinen Displays werden zusaetzliche Schalter und Menueeintraege
-automatisch mit der Auswahl gescrollt.
+Das Raster verwendet vier Spalten und maximal vier Zeilen; die Zellenabmessungen
+richten sich nach `LCD_W` und `LCD_H`. Bei sechzehn Schaltern sind damit alle
+Schalter gleichzeitig in vier Reihen sichtbar. Die Menueeintraege werden bei
+Bedarf mit der Auswahl eingeblendet. Die Schalter sind in gleichmaessigen
+Rasterfeldern eingerahmt; der Rahmen des aktuell ausgewaehlten Eintrags blinkt.
 
 == Einstellungen
 
@@ -61,7 +64,7 @@ Die globale Einstellung `Menutaste` bestimmt die Aktion auf der Funktionsseite:
 * `Aus` (Standard): keine Skriptaktion.
 * `Bedienung`: ausgewaehlten rastenden Schalter beim Druecken einmal umschalten;
   einen Taster beim Druecken einschalten und beim Loslassen ausschalten.
-  Die Eintraege `Seite >` und `Setup` lassen sich damit ebenfalls aktivieren.
+  Die Eintraege `Seite>` und `Setup` lassen sich damit ebenfalls aktivieren.
 * `Naechste Seite`: beim Loslassen zur naechsten Seite wechseln,
   nach der letzten wieder zur ersten.
 * `Setup`: beim Loslassen die Einstellungen oeffnen.
@@ -72,7 +75,7 @@ Auch bei deaktivierter Menutaste bleibt `Setup` im Raster erreichbar.
 Die Einstellung wird zusammen mit der restlichen Konfiguration gespeichert.
 
 Es gibt eine bis vier Seiten mit anfangs jeweils acht Schaltern.
-Jede Seite kann null bis zwoelf Schalter enthalten (maximal 48 insgesamt).
+Jede Seite kann null bis sechzehn Schalter enthalten (maximal 64 insgesamt).
 Neue Seiten erhalten die erste vollstaendig freie Adresse und die Ausgaenge 1 bis 8.
 
 .Allgemeine Einstellungen

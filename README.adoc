@@ -51,7 +51,7 @@ Telemetry script `mulsw2.lua` (and folder `MULSW2`) for B&W radios (like <<lvglm
 
 Telemetry script `SCRIPTS/TELEMETRY/mswNG.lua` and alternative standalone tool
 `SCRIPTS/TOOLS/mswNG.lua`, sharing modules in `SCRIPTS/LIB/mswNG`.
-Up to four pages and twelve switches per page, with configurable names, addresses,
+Up to four pages and sixteen switches per page, with configurable names, addresses,
 outputs and physical/logical EdgeTX switch assignments.
 The telemetry variant continues evaluating switches and sending CRSF SET4/SET4M or S.Port WM in the background;
 the tool sends only while open. Configuration is model-specific, with lazily loaded LCD/editor modules.

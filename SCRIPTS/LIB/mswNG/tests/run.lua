@@ -207,8 +207,8 @@ for _ = 1, 3 do assert(core.addPage(config)) end
 assert(not core.addPage(config))
 for p, page in ipairs(config.pages) do
     equal(page[1], p - 1)
-    for _ = 1, 4 do assert(core.addSwitch(config, page)) end
-    equal(#page[2], 12)
+    for _ = 1, 8 do assert(core.addSwitch(config, page)) end
+    equal(#page[2], 16)
     assert(not core.addSwitch(config, page))
 end
 assert(core.validate(config))
@@ -1433,9 +1433,9 @@ for _, size in ipairs({{128, 64}, {212, 64}, {128, 96}, {212, 96}}) do
     local display = {core = core, config = core.defaults(), sender = core.sender(), page = 1}
     local controls = display.config.pages[1][2]
     controls[1] = {"Licht", -1, 1, 0, 0, 0}
-    controls[2] = {"Taster", -1, 2, 1, 0, 1}
-    controls[3] = {"Extern", -1, 3, 0, 1, 0}
-    controls[4] = {"ExternT", -1, 4, 1, 1, 1}
+    controls[2] = {"Tast", -1, 2, 1, 0, 1}
+    controls[3] = {"Ext", -1, 3, 0, 1, 0}
+    controls[4] = {"ExT", -1, 4, 1, 1, 1}
     for i = 8, 5, -1 do controls[i] = nil end
     display.release = function() end
     core.rebuild(display.sender, display.config)
@@ -1456,58 +1456,100 @@ for _, size in ipairs({{128, 64}, {212, 64}, {128, 96}, {212, 96}}) do
         fills[x .. ":" .. y] = true
     end
 
-    local columns = math.max(1, math.floor(LCD_W / 64))
+    local columns = 4
     local width = math.floor(LCD_W / columns)
-    local rows = math.min(math.ceil(#controls / columns), math.floor((LCD_H - 19) / 11))
+    local rows = math.min(4, math.ceil((#controls + 2) / columns), math.floor((LCD_H - 19) / 11))
     local height = math.floor((LCD_H - 19) / rows)
     local function cell(index, selected)
         local offset = math.max(0, math.floor((selected - 1) / columns) - rows + 1) * columns
         local position = index - offset - 1
         return (position % columns) * width, 10 + math.floor(position / columns) * height
     end
-    local function key(index, selected, inset)
+    local function borderKey(index, selected)
         local x, y = cell(index, selected)
-        return (x + (inset or 0)) .. ":" .. (y + (inset or 0))
+        return (x + 1) .. ":" .. (y - 1)
+    end
+    local function fillKey(index, selected)
+        local x, y = cell(index, selected)
+        return (x + 2) .. ":" .. (y + 2)
     end
     now = 0
     ui.run(0)
-    equal(texts["Licht"].x, 5)
-    equal(texts[">Taster"].x, width + 5)
+    equal(texts["Licht"].x, 2)
+    equal(texts[">Tast"].x, width + 2)
     local x3 = cell(3, 1)
     local x4 = cell(4, 1)
-    equal(texts["^Extern"].x, x3 + 5)
-    equal(texts["^ExternT"].x, x4 + 5)
+    equal(texts["^Ext"].x, x3 + 2)
+    equal(texts["^ExT"].x, x4 + 2)
     equal(texts["Licht"].flags, SMLSIZE)
-    equal(texts[">Taster"].flags, SMLSIZE + INVERS)
-    equal(texts["^Extern"].flags, SMLSIZE)
-    equal(texts["^ExternT"].flags, SMLSIZE + INVERS)
-    assert(not texts[">^ExternT"] and not texts["TExternT"])
-    assert(borders[key(1, 1)] and borders[key(2, 1)])
-    assert(not fills[key(1, 1, 1)] and fills[key(2, 1, 1)])
-    assert(fills[key(4, 1, 1)])
+    equal(texts[">Tast"].flags, SMLSIZE + INVERS)
+    equal(texts["^Ext"].flags, SMLSIZE)
+    equal(texts["^ExT"].flags, SMLSIZE + INVERS)
+    assert(not texts[">^ExT"] and not texts["TExT"])
+    assert(borders[borderKey(1, 1)] and borders[borderKey(2, 1)])
+    assert(not fills[fillKey(1, 1)] and fills[fillKey(2, 1)])
+    assert(fills[fillKey(4, 1)])
 
     now = 50
     ui.run(0)
-    assert(not borders[key(1, 1)] and borders[key(2, 1)])
+    assert(not borders[borderKey(1, 1)] and borders[borderKey(2, 1)])
     equal(texts["Licht"].flags, SMLSIZE)
     ui.run(EVT_VIRTUAL_ENTER)
-    assert(controls[1][4] == 1 and fills[key(1, 1, 1)] and not borders[key(1, 1)])
+    assert(controls[1][4] == 1 and fills[fillKey(1, 1)] and not borders[borderKey(1, 1)])
     equal(texts["Licht"].flags, SMLSIZE + INVERS)
     now = 100
     ui.run(0)
-    assert(borders[key(1, 1)] and fills[key(1, 1, 1)])
+    assert(borders[borderKey(1, 1)] and fills[fillKey(1, 1)])
     equal(texts["Licht"].flags, SMLSIZE + INVERS)
 
     for _ = 1, #controls do ui.run(EVT_VIRTUAL_NEXT) end
-    assert(texts["Seite >"] and borders[key(5, 5)])
+    assert(texts["Seite"] or texts["Seite>"])
+    assert(borders[borderKey(5, 5)])
     now = 150
     ui.run(0)
-    assert(texts["Seite >"] and not borders[key(5, 5)])
+    assert(texts["Seite"] or texts["Seite>"])
+    equal((texts["Seite"] or texts["Seite>"]).flags, SMLSIZE)
+    assert(not borders[borderKey(5, 5)])
     ui.run(EVT_VIRTUAL_NEXT)
-    assert(texts["Setup"] and not borders[key(6, 6)])
+    assert(texts["Setup"])
+    equal(texts["Setup"].flags, SMLSIZE)
+    assert(not borders[borderKey(6, 6)])
     now = 200
     ui.run(0)
-    assert(borders[key(6, 6)])
+    assert(borders[borderKey(6, 6)])
+end
+
+-- Sixteen switches fit at once on the smallest supported monochrome display.
+for _, size in ipairs({{128, 64}, {212, 64}, {128, 96}, {212, 96}}) do
+    reset()
+    LCD_W, LCD_H = size[1], size[2]
+    local display = {core = core, config = core.defaults(), sender = core.sender(), page = 1}
+    local controls = display.config.pages[1][2]
+    for i = 1, 16 do
+        controls[i] = {"S" .. i, i <= 8 and -1 or 1, (i - 1) % 8 + 1, 0, 0, 0}
+    end
+    display.release = function() end
+    core.rebuild(display.sender, display.config)
+    local ui = assert(loadfile(root .. "ui.lua"))(display)
+    local drawn, text = {}, lcd.drawText
+    lcd.drawText = function(x, y, value, flags)
+        text(x, y, value, flags)
+        drawn[value] = {x = x, y = y}
+    end
+    ui.run(0)
+    local columns, rows = {}, {}
+    for i = 1, 16 do
+        local position = assert(drawn["S" .. i], "switch not visible: " .. i)
+        columns[position.x], rows[position.y] = true, true
+        equal(position.x, ((i - 1) % 4) * math.floor(LCD_W / 4) + 2)
+        equal(position.y, 10 + math.floor((i - 1) / 4) * math.floor((LCD_H - 19) / 4)
+            + math.floor((math.floor((LCD_H - 19) / 4) - 8) / 2))
+    end
+    local columnCount, rowCount = 0, 0
+    for _ in pairs(columns) do columnCount = columnCount + 1 end
+    for _ in pairs(rows) do rowCount = rowCount + 1 end
+    equal(columnCount, 4)
+    equal(rowCount, 4)
 end
 
 -- Tool lifecycle on small/wide/tall LCDs, lazy editor, persistence and failure dialogs.
@@ -1739,23 +1781,23 @@ for _, size in ipairs({{128, 64}, {212, 64}, {128, 96}}) do
     config = core.defaults()
     for _ = 1, 3 do assert(core.addPage(config)) end
     for _, page in ipairs(config.pages) do
-        for _ = 1, 4 do assert(core.addSwitch(config, page)) end
+        for _ = 1, 8 do assert(core.addSwitch(config, page)) end
     end
     config.pages[4][2] = {}
     saved = finish(storage.save(storage.path(), config, 0, 0))
     assert(not saved.error)
     loaded = finish(storage.load(storage.path()))
-    equal(#loaded.result.pages[1][2], 12)
+    equal(#loaded.result.pages[1][2], 16)
     equal(#loaded.result.pages[4][2], 0)
     local fullTool = tool()
-    for _ = 1, 13 do run(fullTool, EVT_VIRTUAL_NEXT) end
+    for _ = 1, 17 do run(fullTool, EVT_VIRTUAL_NEXT) end
     see("Setup")
     run(fullTool, EVT_VIRTUAL_ENTER)
     see("Einstellungen")
     run(fullTool, EVT_VIRTUAL_EXIT)
     run(fullTool, EVT_VIRTUAL_PREV_PAGE)
     see("Funktionen 4/4")
-    see("Seite >")
+    see("Seite")
     run(fullTool, EVT_VIRTUAL_NEXT)
     run(fullTool, EVT_VIRTUAL_ENTER)
     see("Einstellungen")

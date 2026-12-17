@@ -110,7 +110,7 @@ local function readStep(job)
         end
         title = unhex(title)
         address, count = tonumber(address), tonumber(count)
-        if not address or address > 255 or not count or count > 12 then
+        if not address or address > 255 or not count or count > core.maxSwitches then
             return failure(job, "SD: Ungueltige Seite")
         end
         job.page = {address, {}, title}

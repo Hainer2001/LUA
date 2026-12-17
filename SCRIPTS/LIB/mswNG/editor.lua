@@ -45,7 +45,7 @@ function M.item(index)
         if index == 2 then return "Titel", page()[3] end
         if index == 3 then return "Standardadresse", page()[1] end
         if index <= #page()[2] + 3 then return page()[2][index - 3][1], ">" end
-        if index == #page()[2] + 4 then return "Schalter neu", #page()[2] .. "/12" end
+        if index == #page()[2] + 4 then return "Schalter neu", #page()[2] .. "/" .. core.maxSwitches end
         return "Zurueck", ""
     else
         if index == 1 then return "Name", control()[1] end
